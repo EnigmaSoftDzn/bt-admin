@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f172a">
+  <title>Inventario - Pantallas</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>Inventario: Pantallas</h1>
+    <span id="status-badge" class="badge online">Conectado</span>
+  </header>
+
+  <main class="container">
+    <!-- Formulario de registro / edición -->
+    <section class="card">
+      <h2 id="form-title">Registrar Nueva Pantalla</h2>
+      <form id="screen-form">
+        <input type="hidden" id="doc-id">
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="marca">Marca *</label>
+            <input type="text" id="marca" placeholder="Ej. Samsung, Xiaomi, Motorola" required>
+          </div>
+          <div class="form-group">
+            <label for="modelo">Modelo *</label>
+            <input type="text" id="modelo" placeholder="Ej. Redmi Note 12 4G" required>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="compatibilidad">Compatibilidad</label>
+            <input type="text" id="compatibilidad" placeholder="Ej. Note 12 / Poco X5">
+          </div>
+          <div class="form-group">
+            <label for="fpc">Conector / FPC</label>
+            <input type="text" id="fpc" placeholder="Ej. 40 pines / Flex largo">
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="form-group">
+            <label for="precioCompra">Precio Compra ($)</label>
+            <input type="number" step="0.01" min="0" id="precioCompra" placeholder="0.00" required>
+          </div>
+          <div class="form-group">
+            <label for="precioTecnico">Precio Técnico ($)</label>
+            <input type="number" step="0.01" min="0" id="precioTecnico" placeholder="0.00" required>
+          </div>
+          <div class="form-group">
+            <label for="precioVenta">Precio Venta ($)</label>
+            <input type="number" step="0.01" min="0" id="precioVenta" placeholder="0.00" required>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" id="btn-save" class="btn-primary">Guardar Pantalla</button>
+          <button type="button" id="btn-cancel" class="btn-secondary hidden">Cancelar</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Buscador y listado -->
+    <section class="card">
+      <div class="list-header">
+        <h2>Catálogo Registrado (<span id="total-count">0</span>)</h2>
+        <input type="search" id="search-input" placeholder="Buscar por marca, modelo, compatibilidad o FPC...">
+      </div>
+
+      <div id="screens-list" class="screens-grid">
+        <p class="empty-msg">Cargando inventario...</p>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
