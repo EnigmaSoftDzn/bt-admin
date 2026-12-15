@@ -1,12 +1,12 @@
-const CACHE_NAME = 'pwa-v9';  // ← subido para forzar actualización
+const CACHE_NAME = 'pwa-v10';  // ← subido por cambio de rutas a relativas
 const ASSETS = [
-  '/',
-  '/index.html',
-  '/inventario.html',
-  '/pantallas.html',
-  '/styles.css',
-  '/app.js',
-  '/manifest.json'
+  './',
+  './index.html',
+  './inventario.html',
+  './pantallas.html',
+  './styles.css',
+  './app.js',
+  './manifest.json'
 ];
 
 // ============================================

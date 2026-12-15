@@ -1,7 +1,7 @@
 {
   "name": "Mi PWA",
   "short_name": "MiPWA",
-  "start_url": "/",
+  "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#f3f4f6",
   "theme_color": "#16a34a",

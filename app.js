@@ -4,7 +4,7 @@
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker
-      .register('/sw.js', { updateViaCache: 'none' })
+      .register('./sw.js', { updateViaCache: 'none' })
       .then((registration) => {
         console.log('✅ SW registrado', registration);
 
@@ -43,13 +43,13 @@ document.addEventListener('click', (e) => {
 
   // Card "Inventario" (index.html)
   if (e.target.closest('#card-inventario')) {
-    window.location.href = '/inventario.html';
+    window.location.href = './inventario.html';
     return;
   }
 
   // Card "Pantallas" (inventario.html)
   if (e.target.closest('#card-pantallas')) {
-    window.location.href = '/pantallas.html';
+    window.location.href = './pantallas.html';
     return;
   }
 
