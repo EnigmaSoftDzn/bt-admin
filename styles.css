@@ -1,0 +1,721 @@
+:root {
+  --green-500: #16a34a;
+  --green-600: #15803d;
+  --green-700: #166534;
+  --gray-100: #f3f4f6;
+  --gray-800: #1f2937;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--gray-100);
+  color: var(--gray-800);
+  min-height: 100vh;
+}
+
+.app-header {
+  background: white;
+  padding: 1.25rem 1.5rem;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.app-header h1 {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.container {
+  padding: 1.5rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 1rem;
+}
+
+/* ===== CARD ===== */
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 1.75rem 1rem;
+  border: none;
+  border-radius: 16px;
+  cursor: pointer;
+  color: white;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  aspect-ratio: 1 / 1;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.card:active {
+  transform: scale(0.96);
+}
+
+.card:hover {
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+}
+
+.card--green {
+  background: linear-gradient(135deg, var(--green-500), var(--green-600));
+}
+
+.card--green:hover {
+  background: linear-gradient(135deg, var(--green-600), var(--green-700));
+}
+
+.card__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  padding: 0.75rem;
+}
+
+.card__title {
+  font-size: 1.125rem;
+  text-align: center;
+}
+
+.card__arrow {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  font-size: 1.25rem;
+  opacity: 0.7;
+}
+
+
+
+/* Estilo de Inventario.html*/
+
+/* ============================================
+   HEADER CON BOTÓN DE REGRESAR
+   ============================================ */
+.app-header--with-back {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.back-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 10px;
+  background: var(--gray-100);
+  color: var(--gray-800);
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.back-btn:hover {
+  background: #e5e7eb;
+}
+
+.back-btn:active {
+  transform: scale(0.92);
+}
+
+/* ============================================
+   LISTA VERTICAL DE CARDS
+   ============================================ */
+.list-cards {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+}
+
+.list-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  padding: 1rem 1.25rem;
+  border: none;
+  border-radius: 14px;
+  cursor: pointer;
+  color: white;
+  font-family: inherit;
+  text-align: left;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.08);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.list-card:hover {
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.14);
+}
+
+.list-card:active {
+  transform: scale(0.98);
+}
+
+/* Variante verde */
+.list-card--green {
+  background: linear-gradient(135deg, var(--green-500), var(--green-600));
+}
+
+.list-card--green:hover {
+  background: linear-gradient(135deg, var(--green-600), var(--green-700));
+}
+
+/* Icono a la izquierda */
+.list-card__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 12px;
+}
+
+/* Texto del medio */
+.list-card__content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.list-card__title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: white;
+}
+
+.list-card__subtitle {
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* Flecha a la derecha */
+.list-card__arrow {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.85);
+  flex-shrink: 0;
+}
+
+
+
+/* ============================================
+   CARD DESHABILITADA (próximamente)
+   ============================================ */
+.list-card--disabled {
+  background: #e5e7eb;           /* gris claro */
+  color: #6b7280;                /* gris medio para el texto */
+  cursor: not-allowed;
+  box-shadow: none;
+  opacity: 0.85;
+}
+
+.list-card--disabled:hover {
+  box-shadow: none;              /* sin efecto hover */
+}
+
+.list-card--disabled:active {
+  transform: none;               /* sin efecto de presión */
+}
+
+/* Ajustar el icono y textos dentro de la card gris */
+.list-card--disabled .list-card__icon {
+  background: rgba(0, 0, 0, 0.06);
+  color: #9ca3af;
+}
+
+.list-card--disabled .list-card__title {
+  color: #6b7280;
+}
+
+.list-card--disabled .list-card__subtitle {
+  color: #9ca3af;
+}
+
+/* Badge "Próximamente" a la derecha */
+.list-card__badge {
+  flex-shrink: 0;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 0.3rem 0.6rem;
+  border-radius: 999px;
+  background: #fbbf24;           /* amarillo suave */
+  color: #78350f;                /* marrón oscuro para contraste */
+  white-space: nowrap;
+}
+
+
+/* ============================================
+   FORMULARIO
+   ============================================ */
+.form-card {
+  background: white;
+  border-radius: 16px;
+  padding: 1.5rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.form-card__title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--gray-800);
+  margin-bottom: 0.25rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.form-group label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--gray-800);
+}
+
+.form-group input {
+  padding: 0.75rem 1rem;
+  border: 1.5px solid #d1d5db;
+  border-radius: 10px;
+  font-size: 1rem;
+  font-family: inherit;
+  color: var(--gray-800);
+  background: white;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.form-group input:focus {
+  outline: none;
+  border-color: var(--green-500);
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.15);
+}
+
+/* Quitar las flechas del input number (más limpio en móvil) */
+.form-group input[type="number"]::-webkit-outer-spin-button,
+.form-group input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.form-group input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+/* Estado de error */
+.form-group input.is-invalid {
+  border-color: #dc2626;
+  background: #fef2f2;
+}
+
+.form-error {
+  font-size: 0.8rem;
+  color: #dc2626;
+  min-height: 1em;
+  display: none;
+}
+
+.form-error.is-visible {
+  display: block;
+}
+
+/* Botones */
+.form-actions {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.btn {
+  flex: 1;
+  padding: 0.85rem 1rem;
+  border: none;
+  border-radius: 10px;
+  font-size: 1rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn--primary {
+  background: linear-gradient(135deg, var(--green-500), var(--green-600));
+  color: white;
+  box-shadow: 0 3px 6px rgba(22, 163, 74, 0.25);
+}
+
+.btn--primary:hover {
+  background: linear-gradient(135deg, var(--green-600), var(--green-700));
+}
+
+.btn--secondary {
+  background: #f3f4f6;
+  color: var(--gray-800);
+}
+
+.btn--secondary:hover {
+  background: #e5e7eb;
+}
+
+/* Toast de confirmación (mensaje al guardar) */
+.toast {
+  position: fixed;
+  bottom: 1.5rem;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: var(--gray-800);
+  color: white;
+  padding: 0.85rem 1.25rem;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+  opacity: 0;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+  z-index: 1000;
+  max-width: 90vw;
+}
+
+.toast.is-visible {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+}
+
+.toast--success { background: var(--green-600); }
+.toast--error   { background: #dc2626; }
+
+
+
+/* ============================================
+   SEPARADOR DE SECCIÓN
+   ============================================ */
+.section-divider {
+  border: none;
+  border-top: 1px solid #e5e7eb;
+  margin: 2rem auto;
+  max-width: 640px;
+}
+
+/* ============================================
+   SECCIÓN LISTA
+   ============================================ */
+.list-section {
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.list-section__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.list-section__header .form-card__title {
+  border-bottom: none;
+  padding-bottom: 0;
+  margin-bottom: 0;
+}
+
+.list-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 0.65rem;
+  border-radius: 999px;
+  background: var(--green-500);
+  color: white;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+/* Estados */
+.list-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 2rem 1rem;
+  background: white;
+  border-radius: 14px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+  color: #6b7280;
+  text-align: center;
+  font-size: 0.95rem;
+}
+
+.list-state__hint {
+  font-size: 0.85rem;
+  color: #9ca3af;
+}
+
+.list-state--error {
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+.list-state--error .btn {
+  flex: 0 0 auto;
+  padding: 0.55rem 1.25rem;
+  font-size: 0.9rem;
+}
+
+/* Spinner */
+.spinner {
+  width: 32px;
+  height: 32px;
+  border: 3px solid #e5e7eb;
+  border-top-color: var(--green-500);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ============================================
+   LISTA DE PANTALLAS
+   ============================================ */
+.pantallas-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.pantalla-item {
+  background: white;
+  border-radius: 14px;
+  padding: 1rem 1.1rem;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+  border-left: 4px solid var(--green-500);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.pantalla-item__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.pantalla-item__title {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.pantalla-item__title strong {
+  font-size: 1rem;
+  color: var(--gray-800);
+  word-break: break-word;
+}
+
+.pantalla-item__fpc {
+  font-size: 0.8rem;
+  color: #6b7280;
+  font-family: 'Courier New', monospace;
+}
+
+/* Badge de stock */
+.stock-badge {
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.3rem 0.6rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.stock-badge--ok {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.stock-badge--low {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.stock-badge--out {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+/* Fila de proveedor */
+.pantalla-item__row {
+  display: flex;
+  gap: 0.35rem;
+  font-size: 0.875rem;
+  color: #4b5563;
+}
+
+.pantalla-item__label {
+  font-weight: 600;
+  color: #6b7280;
+}
+
+/* Precios */
+.pantalla-item__prices {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  padding: 0.65rem 0;
+  border-top: 1px solid #f3f4f6;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.price {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  text-align: center;
+}
+
+.price__label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #9ca3af;
+  font-weight: 600;
+}
+
+.price__value {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.price__value--compra {
+  color: #6b7280;
+}
+
+.price__value--publico {
+  color: var(--green-600);
+}
+
+.price__value--tecnico {
+  color: #2563eb;
+}
+
+/* Footer */
+.pantalla-item__footer {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.pantalla-item__date {
+  font-size: 0.75rem;
+  color: #9ca3af;
+}
+
+/* Responsive: precios en 1 columna en pantallas muy pequeñas */
+@media (max-width: 380px) {
+  .pantalla-item__prices {
+    grid-template-columns: 1fr;
+    gap: 0.35rem;
+  }
+  .price {
+    flex-direction: row;
+    justify-content: space-between;
+    text-align: left;
+  }
+}
+
+
+/* ============================================
+   FIX: respetar el atributo hidden
+   (evita que display:flex sobreescriba hidden)
+   ============================================ */
+[hidden] {
+  display: none !important;
+}
+
+
+/* ============================================
+   BOTÓN EXPORTAR + ACCIONES DEL HEADER
+   ============================================ */
+.list-section__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.btn-export {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.85rem;
+  border: none;
+  border-radius: 10px;
+  background: var(--green-500);
+  color: white;
+  font-size: 0.8rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: 0 2px 4px rgba(22, 163, 74, 0.25);
+  transition: background 0.15s ease, transform 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn-export:hover {
+  background: var(--green-600);
+}
+
+.btn-export:active {
+  transform: scale(0.96);
+}
+
+.btn-export svg {
+  width: 14px;
+  height: 14px;
+}

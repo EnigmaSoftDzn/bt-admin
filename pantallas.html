@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#16a34a">
+  <title>Pantallas - Inventario</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="app-header app-header--with-back">
+    <button class="back-btn" id="btn-back" aria-label="Volver">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m15 18-6-6 6-6"/>
+      </svg>
+    </button>
+    <h1>Pantallas</h1>
+  </header>
+
+  <main class="container">
+    <form id="form-pantalla" class="form-card" novalidate>
+
+      <h2 class="form-card__title">Agregar repuesto de pantalla</h2>
+
+      <!-- Modelo -->
+      <div class="form-group">
+        <label for="modelo">Modelo *</label>
+        <input type="text" id="modelo" name="modelo" placeholder="Ej: iPhone 13" required>
+        <small class="form-error" data-error-for="modelo"></small>
+      </div>
+
+      <!-- Marca -->
+      <div class="form-group">
+        <label for="marca">Marca *</label>
+        <input type="text" id="marca" name="marca" placeholder="Ej: Apple" required>
+        <small class="form-error" data-error-for="marca"></small>
+      </div>
+
+      <!-- FPC -->
+      <div class="form-group">
+        <label for="fpc">FPC *</label>
+        <input type="text" id="fpc" name="fpc" placeholder="Ej: FPC-1234" required>
+        <small class="form-error" data-error-for="fpc"></small>
+      </div>
+
+      <!-- Cantidad de stock -->
+      <div class="form-group">
+        <label for="stock">Cantidad de stock *</label>
+        <input type="number" id="stock" name="stock" min="0" step="1" placeholder="Ej: 10" required>
+        <small class="form-error" data-error-for="stock"></small>
+      </div>
+
+      <!-- Proveedor -->
+      <div class="form-group">
+        <label for="proveedor">Proveedor *</label>
+        <input type="text" id="proveedor" name="proveedor" placeholder="Ej: Distribuidora XYZ" required>
+        <small class="form-error" data-error-for="proveedor"></small>
+      </div>
+
+      <!-- Precio compra -->
+      <div class="form-group">
+        <label for="precio-compra">Precio compra *</label>
+        <input type="number" id="precio-compra" name="precioCompra" min="0" step="0.01" placeholder="0.00" required>
+        <small class="form-error" data-error-for="precio-compra"></small>
+      </div>
+
+      <!-- Precio venta al público -->
+      <div class="form-group">
+        <label for="precio-publico">Precio venta al público *</label>
+        <input type="number" id="precio-publico" name="precioPublico" min="0" step="0.01" placeholder="0.00" required>
+        <small class="form-error" data-error-for="precio-publico"></small>
+      </div>
+
+      <!-- Precio para técnicos -->
+      <div class="form-group">
+        <label for="precio-tecnico">Precio para técnicos *</label>
+        <input type="number" id="precio-tecnico" name="precioTecnico" min="0" step="0.01" placeholder="0.00" required>
+        <small class="form-error" data-error-for="precio-tecnico"></small>
+      </div>
+
+      <!-- Botones -->
+      <div class="form-actions">
+        <button type="button" class="btn btn--secondary" id="btn-cancel">Cancelar</button>
+        <button type="submit" class="btn btn--primary">Guardar</button>
+      </div>
+
+    </form>
+
+    <!-- Separador -->
+    <hr class="section-divider">
+
+    <!-- Lista de pantallas guardadas -->
+    <section class="list-section">
+      <div class="list-section__header">
+        <h2 class="form-card__title">Pantallas registradas</h2>
+        <div class="list-section__actions">
+          <span class="list-count" id="list-count">0</span>
+          <button type="button" class="btn-export" id="btn-export" hidden>
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" x2="12" y1="15" y2="3"/>
+            </svg>
+            Excel
+          </button>
+        </div>
+      </div>
+
+      <!-- Estado: cargando -->
+      <div class="list-state" id="list-loading">
+        <div class="spinner"></div>
+        <p>Cargando pantallas...</p>
+      </div>
+
+      <!-- Estado: vacío -->
+      <div class="list-state" id="list-empty" hidden>
+        <p>📭 No hay pantallas registradas todavía.</p>
+        <p class="list-state__hint">Agrega la primera con el formulario de arriba.</p>
+      </div>
+
+      <!-- Estado: error -->
+      <div class="list-state list-state--error" id="list-error" hidden>
+        <p>⚠️ No se pudieron cargar las pantallas.</p>
+        <button class="btn btn--secondary" id="btn-retry">Reintentar</button>
+      </div>
+
+      <!-- Lista -->
+      <ul class="pantallas-list" id="pantallas-list" hidden></ul>
+    </section>
+  </main>
+
+  <!-- app.js: navegación (volver) y SW -->
+  <script src="app.js"></script>
+
+  <!-- Formulario + Firestore + Excel (module, se ejecuta después) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      getDocs,
+      query,
+      orderBy
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+    import * as XLSX from "https://cdn.sheetjs.com/xlsx-0.20.3/package/xlsx.mjs";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBcE7zufA3yc5lziaQWuJa2M0O_gQOayI0",
+      authDomain: "adminbt-606dc.firebaseapp.com",
+      databaseURL: "https://adminbt-606dc-default-rtdb.firebaseio.com",
+      projectId: "adminbt-606dc",
+      storageBucket: "adminbt-606dc.firebasestorage.app",
+      messagingSenderId: "217780519301",
+      appId: "1:217780519301:web:e5671e011f08a91ba644ec"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // ============================================
+    // Helpers
+    // ============================================
+    const escapeHtml = (str) => {
+      const div = document.createElement('div');
+      div.textContent = str ?? '';
+      return div.innerHTML;
+    };
+
+    const formatPrecio = (n) =>
+      new Intl.NumberFormat('es-VE', {
+        style: 'currency',
+        currency: 'USD',
+        minimumFractionDigits: 2
+      }).format(n);
+
+    const formatFecha = (iso) => {
+      if (!iso) return '';
+      const d = new Date(iso);
+      return d.toLocaleDateString('es-VE', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
+      });
+    };
+
+    const mostrarToast = (mensaje, tipo = 'success') => {
+      let toast = document.querySelector('.toast');
+      if (!toast) {
+        toast = document.createElement('div');
+        toast.className = 'toast';
+        document.body.appendChild(toast);
+      }
+      toast.textContent = mensaje;
+      toast.classList.remove('toast--success', 'toast--error');
+      toast.classList.add(`toast--${tipo}`, 'is-visible');
+
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => {
+        toast.classList.remove('is-visible');
+      }, 2500);
+    };
+
+    // ============================================
+    // Formulario de Pantallas
+    // ============================================
+    const formPantalla = document.getElementById('form-pantalla');
+
+    const validarCampo = (input) => {
+      const errorEl = document.querySelector(`[data-error-for="${input.id}"]`);
+      let msg = '';
+
+      if (!input.value.trim()) {
+        msg = 'Este campo es obligatorio';
+      } else if (input.type === 'number' && Number(input.value) < 0) {
+        msg = 'Debe ser un número mayor o igual a 0';
+      }
+
+      if (msg) {
+        input.classList.add('is-invalid');
+        if (errorEl) {
+          errorEl.textContent = msg;
+          errorEl.classList.add('is-visible');
+        }
+        return false;
+      }
+
+      input.classList.remove('is-invalid');
+      if (errorEl) errorEl.classList.remove('is-visible');
+      return true;
+    };
+
+    const validarFormulario = () => {
+      let ok = true;
+      formPantalla.querySelectorAll('input').forEach(input => {
+        if (!validarCampo(input)) ok = false;
+      });
+      return ok;
+    };
+
+    formPantalla.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      if (!validarFormulario()) {
+        mostrarToast('Revisa los campos marcados', 'error');
+        return;
+      }
+
+      const formData = new FormData(formPantalla);
+      const pantalla = {
+        modelo: formData.get('modelo').trim(),
+        marca: formData.get('marca').trim(),
+        fpc: formData.get('fpc').trim(),
+        stock: Number(formData.get('stock')),
+        proveedor: formData.get('proveedor').trim(),
+        precioCompra: Number(formData.get('precioCompra')),
+        precioPublico: Number(formData.get('precioPublico')),
+        precioTecnico: Number(formData.get('precioTecnico')),
+        createdAt: new Date().toISOString()
+      };
+
+      try {
+        const docRef = await addDoc(collection(db, 'pantallas'), pantalla);
+        console.log('✅ Pantalla guardada con ID:', docRef.id);
+        mostrarToast('Pantalla guardada correctamente');
+        formPantalla.reset();
+        await cargarPantallas();
+      } catch (error) {
+        console.error('❌ Error al guardar:', error);
+        mostrarToast('Error al guardar. Intenta de nuevo.', 'error');
+      }
+    });
+
+    document.getElementById('btn-cancel').addEventListener('click', () => {
+      formPantalla.reset();
+      formPantalla.querySelectorAll('input').forEach(input => {
+        input.classList.remove('is-invalid');
+        const errorEl = document.querySelector(`[data-error-for="${input.id}"]`);
+        if (errorEl) errorEl.classList.remove('is-visible');
+      });
+    });
+
+    formPantalla.querySelectorAll('input').forEach(input => {
+      input.addEventListener('blur', () => validarCampo(input));
+      input.addEventListener('input', () => {
+        if (input.classList.contains('is-invalid')) validarCampo(input);
+      });
+    });
+
+    // ============================================
+    // Lista de pantallas (lectura de Firestore)
+    // ============================================
+    const pantallasList = document.getElementById('pantallas-list');
+    const listLoading = document.getElementById('list-loading');
+    const listEmpty = document.getElementById('list-empty');
+    const listError = document.getElementById('list-error');
+    const listCount = document.getElementById('list-count');
+    const btnRetry = document.getElementById('btn-retry');
+    const btnExport = document.getElementById('btn-export');
+
+    const pantallasRef = collection(db, 'pantallas');
+
+    // Cache de los datos actuales para exportar sin volver a Firestore
+    let pantallasCache = [];
+
+    const renderPantalla = (id, data) => {
+      const li = document.createElement('li');
+      li.className = 'pantalla-item';
+      li.dataset.id = id;
+
+      const stockClass =
+        data.stock === 0 ? 'stock-badge--out' :
+        data.stock <= 3 ? 'stock-badge--low' :
+        'stock-badge--ok';
+
+      li.innerHTML = `
+        <div class="pantalla-item__top">
+          <div class="pantalla-item__title">
+            <strong>${escapeHtml(data.marca)} ${escapeHtml(data.modelo)}</strong>
+            <span class="pantalla-item__fpc">FPC: ${escapeHtml(data.fpc)}</span>
+          </div>
+          <span class="stock-badge ${stockClass}">${data.stock} pza${data.stock === 1 ? '' : 's'}</span>
+        </div>
+
+        <div class="pantalla-item__row">
+          <span class="pantalla-item__label">Proveedor:</span>
+          <span>${escapeHtml(data.proveedor)}</span>
+        </div>
+
+        <div class="pantalla-item__prices">
+          <div class="price">
+            <span class="price__label">Compra</span>
+            <span class="price__value price__value--compra">${formatPrecio(data.precioCompra)}</span>
+          </div>
+          <div class="price">
+            <span class="price__label">Público</span>
+            <span class="price__value price__value--publico">${formatPrecio(data.precioPublico)}</span>
+          </div>
+          <div class="price">
+            <span class="price__label">Técnico</span>
+            <span class="price__value price__value--tecnico">${formatPrecio(data.precioTecnico)}</span>
+          </div>
+        </div>
+
+        <div class="pantalla-item__footer">
+          <span class="pantalla-item__date">${formatFecha(data.createdAt)}</span>
+        </div>
+      `;
+      return li;
+    };
+
+    const cargarPantallas = async () => {
+      listLoading.hidden = false;
+      listEmpty.hidden = true;
+      listError.hidden = true;
+      pantallasList.hidden = true;
+
+      try {
+        const q = query(pantallasRef, orderBy('createdAt', 'desc'));
+        const snapshot = await getDocs(q);
+
+        // Guardar cache para exportar
+        pantallasCache = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+
+        pantallasList.innerHTML = '';
+        listCount.textContent = snapshot.size;
+
+        // Mostrar/ocultar botón de exportar según haya datos
+        btnExport.hidden = pantallasCache.length === 0;
+
+        if (snapshot.empty) {
+          listLoading.hidden = true;
+          listEmpty.hidden = false;
+          return;
+        }
+
+        snapshot.forEach((doc) => {
+          pantallasList.appendChild(renderPantalla(doc.id, doc.data()));
+        });
+
+        listLoading.hidden = true;
+        pantallasList.hidden = false;
+      } catch (error) {
+        console.error('❌ Error al cargar pantallas:', error);
+        listLoading.hidden = true;
+        listError.hidden = false;
+        btnExport.hidden = true;
+      }
+    };
+
+    btnRetry.addEventListener('click', cargarPantallas);
+
+    // ============================================
+    // Exportar a Excel
+    // ============================================
+    btnExport.addEventListener('click', () => {
+      if (!pantallasCache.length) {
+        mostrarToast('No hay pantallas para exportar', 'error');
+        return;
+      }
+
+      // Filas con encabezados en español
+      const filas = pantallasCache.map(p => ({
+        'Modelo': p.modelo,
+        'Marca': p.marca,
+        'FPC': p.fpc,
+        'Stock': p.stock,
+        'Proveedor': p.proveedor,
+        'Precio compra': p.precioCompra,
+        'Precio público': p.precioPublico,
+        'Precio técnico': p.precioTecnico,
+        'Fecha registro': formatFecha(p.createdAt)
+      }));
+
+      // Crear hoja
+      const ws = XLSX.utils.json_to_sheet(filas, {
+        header: [
+          'Modelo', 'Marca', 'FPC', 'Stock', 'Proveedor',
+          'Precio compra', 'Precio público', 'Precio técnico', 'Fecha registro'
+        ]
+      });
+
+      // Anchos de columna
+      ws['!cols'] = [
+        { wch: 22 }, // Modelo
+        { wch: 14 }, // Marca
+        { wch: 16 }, // FPC
+        { wch: 8 },  // Stock
+        { wch: 22 }, // Proveedor
+        { wch: 14 }, // Precio compra
+        { wch: 14 }, // Precio público
+        { wch: 14 }, // Precio técnico
+        { wch: 14 }  // Fecha registro
+      ];
+
+      // Libro
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Pantallas');
+
+      // Nombre de archivo con fecha
+      const hoy = new Date();
+      const fecha = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
+      const nombreArchivo = `inventario-pantallas-${fecha}.xlsx`;
+
+      // Descargar
+      XLSX.writeFile(wb, nombreArchivo);
+
+      mostrarToast(`Exportado: ${nombreArchivo}`);
+    });
+
+    // Cargar al iniciar
+    cargarPantallas();
+  </script>
+</body>
+</html>
