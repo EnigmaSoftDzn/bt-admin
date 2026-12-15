@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pwa-v10';  // ← subido por cambio de rutas a relativas
+const CACHE_NAME = 'pwa-v11';  // ← subido por botón eliminar // ← subido por cambio de rutas a relativas
 const ASSETS = [
   './',
   './index.html',
