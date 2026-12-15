@@ -1,14 +1,14 @@
-const CACHE_NAME = 'pwa-v11';  // ← subido por botón eliminar // ← subido por cambio de rutas a relativas
+const CACHE_NAME = 'pwa-v12';  // ← subido
 const ASSETS = [
   './',
   './index.html',
   './inventario.html',
   './pantallas.html',
+  './ventas.html',   // ← agregar cuando crees la página
   './styles.css',
   './app.js',
   './manifest.json'
 ];
-
 // ============================================
 // INSTALL: precachear assets
 // ============================================

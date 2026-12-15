@@ -47,6 +47,12 @@ document.addEventListener('click', (e) => {
     return;
   }
 
+  // Card "Ventas" (index.html)
+  if (e.target.closest('#card-ventas')) {
+    window.location.href = './ventas.html';
+    return;
+  }
+
   // Card "Pantallas" (inventario.html)
   if (e.target.closest('#card-pantallas')) {
     window.location.href = './pantallas.html';

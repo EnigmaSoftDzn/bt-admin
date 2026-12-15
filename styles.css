@@ -752,3 +752,15 @@ body {
   width: 14px;
   height: 14px;
 }
+
+
+/* ============================================
+   CARD VARIANTE AZUL (Ventas)
+   ============================================ */
+.card--blue {
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+}
+
+.card--blue:hover {
+  background: linear-gradient(135deg, #1d4ed8, #1e40af);
+}
