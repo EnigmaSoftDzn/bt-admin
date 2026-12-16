@@ -19,9 +19,21 @@
   </header>
 
   <main class="container">
-    <form id="form-pantalla" class="form-card" novalidate>
+    <!-- Botón para abrir el formulario -->
+    <div class="form-toggle">
+      <button type="button" class="btn btn--primary" id="btn-open-form">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" x2="12" y1="5" y2="19"/>
+          <line x1="5" x2="19" y1="12" y2="12"/>
+        </svg>
+        Registrar nueva pantalla
+      </button>
+    </div>
 
-      <h2 class="form-card__title">Agregar repuesto de pantalla</h2>
+    <!-- Formulario (oculto por defecto) -->
+    <form id="form-pantalla" class="form-card" novalidate hidden>
+
+      <h2 class="form-card__title" id="form-title">Agregar repuesto de pantalla</h2>
 
       <!-- Modelo -->
       <div class="form-group">
@@ -82,7 +94,7 @@
       <!-- Botones -->
       <div class="form-actions">
         <button type="button" class="btn btn--secondary" id="btn-cancel">Cancelar</button>
-        <button type="submit" class="btn btn--primary">Guardar</button>
+        <button type="submit" class="btn btn--primary" id="btn-save">Guardar</button>
       </div>
 
     </form>
@@ -105,6 +117,16 @@
             Excel
           </button>
         </div>
+      </div>
+
+      <!-- Buscador -->
+      <div class="form-group search-group">
+        <input
+          type="text"
+          id="search-pantallas"
+          placeholder="🔍 Buscar por marca, modelo, FPC o proveedor..."
+          autocomplete="off"
+        >
       </div>
 
       <!-- Estado: cargando -->
@@ -133,360 +155,7 @@
   <!-- app.js: navegación (volver) y SW -->
   <script src="app.js"></script>
 
-  <!-- Formulario + Firestore + Excel (module, se ejecuta después) -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-    import {
-      getFirestore,
-      collection,
-      addDoc,
-      getDocs,
-      query,
-      orderBy,
-      deleteDoc,
-      doc
-    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
-    import * as XLSX from "https://cdn.sheetjs.com/xlsx-0.20.3/package/xlsx.mjs";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyBcE7zufA3yc5lziaQWuJa2M0O_gQOayI0",
-      authDomain: "adminbt-606dc.firebaseapp.com",
-      databaseURL: "https://adminbt-606dc-default-rtdb.firebaseio.com",
-      projectId: "adminbt-606dc",
-      storageBucket: "adminbt-606dc.firebasestorage.app",
-      messagingSenderId: "217780519301",
-      appId: "1:217780519301:web:e5671e011f08a91ba644ec"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-
-    // ============================================
-    // Helpers
-    // ============================================
-    const escapeHtml = (str) => {
-      const div = document.createElement('div');
-      div.textContent = str ?? '';
-      return div.innerHTML;
-    };
-
-    const formatPrecio = (n) =>
-      new Intl.NumberFormat('es-VE', {
-        style: 'currency',
-        currency: 'USD',
-        minimumFractionDigits: 2
-      }).format(n);
-
-    const formatFecha = (iso) => {
-      if (!iso) return '';
-      const d = new Date(iso);
-      return d.toLocaleDateString('es-VE', {
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric'
-      });
-    };
-
-    const mostrarToast = (mensaje, tipo = 'success') => {
-      let toast = document.querySelector('.toast');
-      if (!toast) {
-        toast = document.createElement('div');
-        toast.className = 'toast';
-        document.body.appendChild(toast);
-      }
-      toast.textContent = mensaje;
-      toast.classList.remove('toast--success', 'toast--error');
-      toast.classList.add(`toast--${tipo}`, 'is-visible');
-
-      clearTimeout(toast._timer);
-      toast._timer = setTimeout(() => {
-        toast.classList.remove('is-visible');
-      }, 2500);
-    };
-
-    // ============================================
-    // Formulario de Pantallas
-    // ============================================
-    const formPantalla = document.getElementById('form-pantalla');
-
-    const validarCampo = (input) => {
-      const errorEl = document.querySelector(`[data-error-for="${input.id}"]`);
-      let msg = '';
-
-      if (!input.value.trim()) {
-        msg = 'Este campo es obligatorio';
-      } else if (input.type === 'number' && Number(input.value) < 0) {
-        msg = 'Debe ser un número mayor o igual a 0';
-      }
-
-      if (msg) {
-        input.classList.add('is-invalid');
-        if (errorEl) {
-          errorEl.textContent = msg;
-          errorEl.classList.add('is-visible');
-        }
-        return false;
-      }
-
-      input.classList.remove('is-invalid');
-      if (errorEl) errorEl.classList.remove('is-visible');
-      return true;
-    };
-
-    const validarFormulario = () => {
-      let ok = true;
-      formPantalla.querySelectorAll('input').forEach(input => {
-        if (!validarCampo(input)) ok = false;
-      });
-      return ok;
-    };
-
-    formPantalla.addEventListener('submit', async (e) => {
-      e.preventDefault();
-
-      if (!validarFormulario()) {
-        mostrarToast('Revisa los campos marcados', 'error');
-        return;
-      }
-
-      const formData = new FormData(formPantalla);
-      const pantalla = {
-        modelo: formData.get('modelo').trim(),
-        marca: formData.get('marca').trim(),
-        fpc: formData.get('fpc').trim(),
-        stock: Number(formData.get('stock')),
-        proveedor: formData.get('proveedor').trim(),
-        precioCompra: Number(formData.get('precioCompra')),
-        precioPublico: Number(formData.get('precioPublico')),
-        precioTecnico: Number(formData.get('precioTecnico')),
-        createdAt: new Date().toISOString()
-      };
-
-      try {
-        const docRef = await addDoc(collection(db, 'pantallas'), pantalla);
-        console.log('✅ Pantalla guardada con ID:', docRef.id);
-        mostrarToast('Pantalla guardada correctamente');
-        formPantalla.reset();
-        await cargarPantallas();
-      } catch (error) {
-        console.error('❌ Error al guardar:', error);
-        mostrarToast('Error al guardar. Intenta de nuevo.', 'error');
-      }
-    });
-
-    document.getElementById('btn-cancel').addEventListener('click', () => {
-      formPantalla.reset();
-      formPantalla.querySelectorAll('input').forEach(input => {
-        input.classList.remove('is-invalid');
-        const errorEl = document.querySelector(`[data-error-for="${input.id}"]`);
-        if (errorEl) errorEl.classList.remove('is-visible');
-      });
-    });
-
-    formPantalla.querySelectorAll('input').forEach(input => {
-      input.addEventListener('blur', () => validarCampo(input));
-      input.addEventListener('input', () => {
-        if (input.classList.contains('is-invalid')) validarCampo(input);
-      });
-    });
-
-    // ============================================
-    // Lista de pantallas (lectura de Firestore)
-    // ============================================
-    const pantallasList = document.getElementById('pantallas-list');
-    const listLoading = document.getElementById('list-loading');
-    const listEmpty = document.getElementById('list-empty');
-    const listError = document.getElementById('list-error');
-    const listCount = document.getElementById('list-count');
-    const btnRetry = document.getElementById('btn-retry');
-    const btnExport = document.getElementById('btn-export');
-
-    const pantallasRef = collection(db, 'pantallas');
-
-    // Cache de los datos actuales para exportar sin volver a Firestore
-    let pantallasCache = [];
-
-    // ============================================
-    // Eliminar pantalla
-    // ============================================
-    const eliminarPantalla = async (id, data) => {
-      const nombre = `${data.marca || ''} ${data.modelo || ''}`.trim();
-      const confirmado = confirm(`¿Eliminar la pantalla "${nombre}"?\n\nEsta acción no se puede deshacer.`);
-      if (!confirmado) return;
-
-      try {
-        await deleteDoc(doc(db, 'pantallas', id));
-        console.log('🗑️ Pantalla eliminada:', id);
-        mostrarToast('Pantalla eliminada');
-        await cargarPantallas();
-      } catch (error) {
-        console.error('❌ Error al eliminar:', error);
-        mostrarToast('Error al eliminar. Intenta de nuevo.', 'error');
-      }
-    };
-
-    const renderPantalla = (id, data) => {
-      const li = document.createElement('li');
-      li.className = 'pantalla-item';
-      li.dataset.id = id;
-
-      const stockClass =
-        data.stock === 0 ? 'stock-badge--out' :
-        data.stock <= 3 ? 'stock-badge--low' :
-        'stock-badge--ok';
-
-      li.innerHTML = `
-        <div class="pantalla-item__top">
-          <div class="pantalla-item__title">
-            <strong>${escapeHtml(data.marca)} ${escapeHtml(data.modelo)}</strong>
-            <span class="pantalla-item__fpc">FPC: ${escapeHtml(data.fpc)}</span>
-          </div>
-          <span class="stock-badge ${stockClass}">${data.stock} pza${data.stock === 1 ? '' : 's'}</span>
-        </div>
-
-        <div class="pantalla-item__row">
-          <span class="pantalla-item__label">Proveedor:</span>
-          <span>${escapeHtml(data.proveedor)}</span>
-        </div>
-
-        <div class="pantalla-item__prices">
-          <div class="price">
-            <span class="price__label">Compra</span>
-            <span class="price__value price__value--compra">${formatPrecio(data.precioCompra)}</span>
-          </div>
-          <div class="price">
-            <span class="price__label">Público</span>
-            <span class="price__value price__value--publico">${formatPrecio(data.precioPublico)}</span>
-          </div>
-          <div class="price">
-            <span class="price__label">Técnico</span>
-            <span class="price__value price__value--tecnico">${formatPrecio(data.precioTecnico)}</span>
-          </div>
-        </div>
-
-        <div class="pantalla-item__footer">
-          <span class="pantalla-item__date">${formatFecha(data.createdAt)}</span>
-          <button type="button" class="btn-delete" aria-label="Eliminar pantalla">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M3 6h18"/>
-              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>
-              <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
-              <line x1="10" x2="10" y1="11" y2="17"/>
-              <line x1="14" x2="14" y1="11" y2="17"/>
-            </svg>
-            Eliminar
-          </button>
-        </div>
-      `;
-
-      // Listener del botón eliminar
-      const btnDelete = li.querySelector('.btn-delete');
-      btnDelete.addEventListener('click', () => eliminarPantalla(id, data));
-
-      return li;
-    };
-
-    const cargarPantallas = async () => {
-      listLoading.hidden = false;
-      listEmpty.hidden = true;
-      listError.hidden = true;
-      pantallasList.hidden = true;
-
-      try {
-        const q = query(pantallasRef, orderBy('createdAt', 'desc'));
-        const snapshot = await getDocs(q);
-
-        // Guardar cache para exportar
-        pantallasCache = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-
-        pantallasList.innerHTML = '';
-        listCount.textContent = snapshot.size;
-
-        // Mostrar/ocultar botón de exportar según haya datos
-        btnExport.hidden = pantallasCache.length === 0;
-
-        if (snapshot.empty) {
-          listLoading.hidden = true;
-          listEmpty.hidden = false;
-          return;
-        }
-
-        snapshot.forEach((doc) => {
-          pantallasList.appendChild(renderPantalla(doc.id, doc.data()));
-        });
-
-        listLoading.hidden = true;
-        pantallasList.hidden = false;
-      } catch (error) {
-        console.error('❌ Error al cargar pantallas:', error);
-        listLoading.hidden = true;
-        listError.hidden = false;
-        btnExport.hidden = true;
-      }
-    };
-
-    btnRetry.addEventListener('click', cargarPantallas);
-
-    // ============================================
-    // Exportar a Excel
-    // ============================================
-    btnExport.addEventListener('click', () => {
-      if (!pantallasCache.length) {
-        mostrarToast('No hay pantallas para exportar', 'error');
-        return;
-      }
-
-      // Filas con encabezados en español
-      const filas = pantallasCache.map(p => ({
-        'Modelo': p.modelo,
-        'Marca': p.marca,
-        'FPC': p.fpc,
-        'Stock': p.stock,
-        'Proveedor': p.proveedor,
-        'Precio compra': p.precioCompra,
-        'Precio público': p.precioPublico,
-        'Precio técnico': p.precioTecnico,
-        'Fecha registro': formatFecha(p.createdAt)
-      }));
-
-      // Crear hoja
-      const ws = XLSX.utils.json_to_sheet(filas, {
-        header: [
-          'Modelo', 'Marca', 'FPC', 'Stock', 'Proveedor',
-          'Precio compra', 'Precio público', 'Precio técnico', 'Fecha registro'
-        ]
-      });
-
-      // Anchos de columna
-      ws['!cols'] = [
-        { wch: 22 }, // Modelo
-        { wch: 14 }, // Marca
-        { wch: 16 }, // FPC
-        { wch: 8 },  // Stock
-        { wch: 22 }, // Proveedor
-        { wch: 14 }, // Precio compra
-        { wch: 14 }, // Precio público
-        { wch: 14 }, // Precio técnico
-        { wch: 14 }  // Fecha registro
-      ];
-
-      // Libro
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, 'Pantallas');
-
-      // Nombre de archivo con fecha
-      const hoy = new Date();
-      const fecha = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
-      const nombreArchivo = `inventario-pantallas-${fecha}.xlsx`;
-
-      // Descargar
-      XLSX.writeFile(wb, nombreArchivo);
-
-      mostrarToast(`Exportado: ${nombreArchivo}`);
-    });
-
-    // Cargar al iniciar
-    cargarPantallas();
-  </script>
+  <!-- Lógica de pantallas (module) -->
+  <script type="module" src="pantallas.js"></script>
 </body>
 </html>

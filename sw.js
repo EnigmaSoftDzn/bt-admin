@@ -1,10 +1,12 @@
-const CACHE_NAME = 'pwa-v12';  // ← subido
+const CACHE_NAME = 'pwa-v19';  // ← subido
 const ASSETS = [
   './',
   './index.html',
   './inventario.html',
   './pantallas.html',
-  './ventas.html',   // ← agregar cuando crees la página
+  './pantallas.js',     // ← NUEVO
+  './ventas.html',
+  './ventas.js',
   './styles.css',
   './app.js',
   './manifest.json'

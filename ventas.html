@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#16a34a">
+  <title>Ventas</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="app-header app-header--with-back">
+    <button class="back-btn" id="btn-back" aria-label="Volver">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m15 18-6-6 6-6"/>
+      </svg>
+    </button>
+    <h1>Ventas</h1>
+  </header>
+
+  <main class="container">
+    <!-- ============================================ -->
+    <!-- SECCIÓN 1: Seleccionar categoría y producto   -->
+    <!-- ============================================ -->
+    <section class="form-card">
+      <h2 class="form-card__title">Registrar venta</h2>
+
+      <!-- Selector de categoría -->
+      <div class="form-group">
+        <label for="venta-categoria">Categoría *</label>
+        <select id="venta-categoria">
+          <option value="">— Selecciona una categoría —</option>
+          <option value="pantallas">Pantallas</option>
+          <!-- Cuando agregues más categorías en Firestore, añade más <option> aquí -->
+        </select>
+      </div>
+
+      <!-- Buscador (oculto hasta elegir categoría) -->
+      <div class="form-group" id="venta-search-group" hidden>
+        <label for="venta-search">Buscar producto</label>
+        <input
+          type="text"
+          id="venta-search"
+          placeholder="Buscar por marca, modelo o FPC..."
+          autocomplete="off"
+        >
+      </div>
+
+      <!-- Estado: inicial (antes de elegir categoría) -->
+      <div class="list-state" id="venta-inicial">
+        <p>👆 Selecciona una categoría para comenzar</p>
+      </div>
+
+      <!-- Estado: cargando -->
+      <div class="list-state" id="venta-loading" hidden>
+        <div class="spinner"></div>
+        <p>Cargando inventario...</p>
+      </div>
+
+      <!-- Estado: error -->
+      <div class="list-state list-state--error" id="venta-error" hidden>
+        <p>⚠️ No se pudo cargar el inventario.</p>
+        <button class="btn btn--secondary" id="btn-retry">Reintentar</button>
+      </div>
+
+      <!-- Estado: sin resultados -->
+      <div class="list-state" id="venta-empty" hidden>
+        <p>📭 No hay productos que coincidan con tu búsqueda.</p>
+      </div>
+
+      <!-- Lista de resultados -->
+      <ul class="venta-productos" id="venta-productos" hidden></ul>
+    </section>
+
+    <!-- ============================================ -->
+    <!-- SECCIÓN 2: Producto seleccionado + cantidad   -->
+    <!-- ============================================ -->
+    <section class="form-card" id="venta-seleccion" hidden>
+      <h2 class="form-card__title">Producto seleccionado</h2>
+
+      <div class="venta-seleccionado">
+        <div class="venta-seleccionado__info">
+          <strong id="sel-nombre">—</strong>
+          <span class="venta-seleccionado__fpc">FPC: <span id="sel-fpc">—</span></span>
+        </div>
+        <div class="venta-seleccionado__stock">
+          Stock: <strong id="sel-stock">0</strong>
+        </div>
+      </div>
+
+      <div class="venta-seleccionado__precio">
+        <span>Precio:</span>
+        <strong id="sel-precio">$0.00</strong>
+      </div>
+
+      <!-- Cantidad -->
+      <div class="form-group">
+        <label for="venta-cantidad">Cantidad a vender *</label>
+        <input
+          type="number"
+          id="venta-cantidad"
+          min="1"
+          step="1"
+          placeholder="Ej: 1"
+          required
+        >
+        <small class="form-error" data-error-for="venta-cantidad"></small>
+      </div>
+
+      <!-- Tipo de precio -->
+      <div class="form-group">
+        <label for="venta-tipo-precio">Tipo de precio *</label>
+        <select id="venta-tipo-precio">
+          <option value="precioPublico">Precio público</option>
+          <option value="precioTecnico">Precio técnico</option>
+        </select>
+      </div>
+
+      <!-- Total -->
+      <div class="venta-total">
+        <span>Total a cobrar:</span>
+        <strong id="venta-total">$0.00</strong>
+      </div>
+
+      <!-- Acciones -->
+      <div class="form-actions">
+        <button type="button" class="btn btn--secondary" id="btn-deselect">Cancelar</button>
+        <button type="button" class="btn btn--primary" id="btn-confirmar">Confirmar venta</button>
+      </div>
+    </section>
+
+    <!-- Separador -->
+    <hr class="section-divider">
+
+    <!-- ============================================ -->
+    <!-- SECCIÓN 3: Historial de ventas registradas    -->
+    <!-- ============================================ -->
+    <section class="list-section">
+      <div class="list-section__header">
+        <h2 class="form-card__title">Ventas registradas</h2>
+        <div class="list-section__actions">
+          <span class="list-count" id="ventas-count">0</span>
+          <button type="button" class="btn-export" id="btn-export-ventas" hidden>
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" x2="12" y1="15" y2="3"/>
+            </svg>
+            Excel
+          </button>
+        </div>
+      </div>
+
+      <!-- Estado: cargando -->
+      <div class="list-state" id="ventas-loading">
+        <div class="spinner"></div>
+        <p>Cargando ventas...</p>
+      </div>
+
+      <!-- Estado: vacío -->
+      <div class="list-state" id="ventas-empty" hidden>
+        <p>📭 No hay ventas registradas todavía.</p>
+        <p class="list-state__hint">Registra la primera con el formulario de arriba.</p>
+      </div>
+
+      <!-- Estado: error -->
+      <div class="list-state list-state--error" id="ventas-error" hidden>
+        <p>⚠️ No se pudieron cargar las ventas.</p>
+        <button class="btn btn--secondary" id="ventas-retry">Reintentar</button>
+      </div>
+
+      <!-- Lista -->
+      <ul class="ventas-list" id="ventas-list" hidden></ul>
+    </section>
+  </main>
+
+  <!-- app.js: navegación y SW -->
+  <script src="app.js"></script>
+
+  <!-- Lógica de ventas (module, se ejecuta después) -->
+  <script type="module" src="ventas.js"></script>
+</body>
+</html>
