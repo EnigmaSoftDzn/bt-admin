@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pwa-v19';  // ← subido
+const CACHE_NAME = 'pwa-v21';  // ← subido
 const ASSETS = [
   './',
   './index.html',
